@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <title>3D 網路擲筊</title>
+    <style>
+        body { background: #222; color: white; text-align: center; font-family: sans-serif; perspective: 1000px; }
+        
+        /* 3D 容器 */
+        .stage { display: flex; justify-content: center; gap: 50px; margin-top: 100px; height: 300px; }
+
+        /* 筊杯主體 */
+        .cup-3d {
+            width: 120px; height: 60px;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 1.5s cubic-bezier(0.17, 0.67, 0.83, 0.67);
+        }
+
+        /* 筊杯的兩面 */
+        .side {
+            position: absolute; width: 100%; height: 100%;
+            backface-visibility: hidden;
+            border-radius: 60px 60px 10px 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: bold; font-size: 24px;
+        }
+
+        .front { background: #b32d2e; transform: rotateX(0deg); border: 2px solid #5a1111; } /* 凸面 */
+        .back { background: #e67e22; transform: rotateX(180deg); color: #333; border: 2px solid #a35a1a; } /* 平面 */
+
+        /* 動畫效果 */
+        @keyframes toss-fly {
+            0% { transform: translateY(0) rotateX(0) rotateY(0); }
+            50% { transform: translateY(-200px) rotateX(720deg) rotateY(360deg); }
+            100% { transform: translateY(0); }
+        }
+
+        .rolling { animation: toss-fly 1.5s ease-out; }
+
+        button { margin-top: 50px; padding: 15px 40px; font-size: 24px; cursor: pointer; border-radius: 50px; border: none; background: #d4a017; color: black; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <h1>🙏 陽壽換KAWASAKI H2</h1>
+
+    <div class="stage">
+        <div id="cup1" class="cup-3d">
+            <div class="side front">凸 (反)</div>
+            <div class="side back">平 (正)</div>
+        </div>
+        <div id="cup2" class="cup-3d">
+            <div class="side front">凸 (反)</div>
+            <div class="side back">平 (正)</div>
+        </div>
+    </div>
+
+    <h2 id="resultText">請祈禱後擲筊</h2>
+    <button onclick="startToss()">擲 筊</button>
+
+    <script>
+        function startToss() {
+            const c1 = document.getElementById('cup1');
+            const c2 = document.getElementById('cup2');
+            const res = document.getElementById('resultText');
+
+            // 清除之前的狀態
+            c1.classList.remove('rolling');
+            c2.classList.remove('rolling');
+            void c1.offsetWidth; // 強制重繪動畫
+
+            // 隨機結果
+            const r1 = Math.random() > 0.5 ? 0 : 180; // 0度是凸，180度是平
+            const r2 = Math.random() > 0.5 ? 0 : 180;
+
+            // 加上隨機旋轉圈數，讓動畫更自然
+            const spins1 = (Math.floor(Math.random() * 3) + 3) * 360; 
+            const spins2 = (Math.floor(Math.random() * 3) + 3) * 360;
+
+            c1.classList.add('rolling');
+            c2.classList.add('rolling');
+            
+            // 落地旋轉角度
+            c1.style.transform = `rotateX(${spins1 + r1}deg) rotateY(${spins1 / 2}deg)`;
+            c2.style.transform = `rotateX(${spins2 + r2}deg) rotateY(${spins2 / 2}deg)`;
+
+            res.innerText = "神明觀察中...";
+
+            setTimeout(() => {
+                let side1 = r1 === 0 ? "凸" : "平";
+                let side2 = r2 === 0 ? "凸" : "平";
+                
+                if (side1 !== side2) res.innerText = "【 聖 筊 】";
+                else if (side1 === "平") res.innerText = "【 笑 筊 】";
+                else res.innerText = "【 陰 筊 】";
+            }, 1500);
+        }
+    </script>
+</body>
+</html>
